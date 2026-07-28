@@ -17,7 +17,7 @@
 typedef struct {
   const char* data;
   size_t length;
-} psion_StringView;
+} Psion_StringView;
 
 /**
  * Constructs a view over a null-terminated C string.
@@ -26,8 +26,8 @@ typedef struct {
  * The returned view does not own `cstr`, so `cstr` must outlive the view.
  * Passing NULL is undefined behavior (strlen(NULL) crashes).
  */
-static inline psion_StringView sv_from_cstr(const char* cstr) {
-  return (psion_StringView) {
+static inline Psion_StringView Psion_StringViewFromCStr(const char* cstr) {
+  return (Psion_StringView) {
     .data = cstr,
     .length = strlen(cstr)
   };
@@ -40,8 +40,8 @@ static inline psion_StringView sv_from_cstr(const char* cstr) {
  * and no bytes beyond it are ever read. If `data` is NULL, returns an
  * empty view (length 0) regardless of `length`.
  */
-static inline psion_StringView sv_from_parts(const char* data, size_t length) {
-  psion_StringView sv = {
+static inline Psion_StringView Psion_StringViewFromParts(const char* data, size_t length) {
+  Psion_StringView sv = {
     .data = data,
     .length = 0
   };
@@ -59,7 +59,7 @@ static inline psion_StringView sv_from_parts(const char* data, size_t length) {
  * Views of different lengths are never equal, even if one is a prefix
  * of the other.
  */
-static inline bool sv_equals(psion_StringView a, psion_StringView b) {
+static inline bool Psion_StringViewEquals(Psion_StringView a, Psion_StringView b) {
   if (a.length != b.length) {
     return false;
   }
@@ -82,9 +82,9 @@ static inline bool sv_equals(psion_StringView a, psion_StringView b) {
  * Callers that need to detect truncation MUST compare the returned
  * `.length` against the requested `length` themselves.
  */
-static inline psion_StringView sv_substring(psion_StringView sv, size_t start, size_t length) {
+static inline Psion_StringView Psion_StringViewSubstring(Psion_StringView sv, size_t start, size_t length) {
   if (start >= sv.length) {
-    return (psion_StringView) {
+    return (Psion_StringView) {
       .data = sv.data + sv.length,
       .length = 0
     };
@@ -93,7 +93,7 @@ static inline psion_StringView sv_substring(psion_StringView sv, size_t start, s
   size_t remaining = sv.length - start;
   size_t actual = (length < remaining) ? length : remaining;
 
-  return (psion_StringView) {
+  return (Psion_StringView) {
     .data = sv.data + start,
     .length = actual
   };
@@ -105,7 +105,7 @@ static inline psion_StringView sv_substring(psion_StringView sv, size_t start, s
  * A prefix longer than `sv` always returns false. An empty `prefix`
  * always returns true (every view starts with the empty view).
  */
-static inline bool sv_starts_with(psion_StringView sv, psion_StringView prefix) {
+static inline bool Psion_StringViewStartsWith(Psion_StringView sv, Psion_StringView prefix) {
   if (sv.length < prefix.length) return false;
 
   for (size_t i = 0; i < prefix.length; i++) {
@@ -122,7 +122,7 @@ static inline bool sv_starts_with(psion_StringView sv, psion_StringView prefix) 
  * null-terminated. Behavior is undefined if `sv.length` exceeds INT_MAX,
  * since printf's precision argument is an int.
  */
-static inline void sv_print(psion_StringView sv) {
+static inline void Psion_StringViewPrint(Psion_StringView sv) {
   printf("%.*s\n", (int)sv.length, sv.data);
 }
 
