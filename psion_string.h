@@ -39,4 +39,67 @@ static inline Psion_String Psion_StringCreate(const char* cstr) {
   return string;
 }
 
+#ifdef PSION_STRING_VIEW_H
+Psion_String Psion_StringFromView(Psion_StringView sv) {
+  Psion_String string = {
+    .length = 0,
+    .capacity = 0,
+    .data = NULL
+  };
+
+  if (!sv.length || !sv.data) {
+    return string;
+  }
+
+  string.length = sv.length;
+  string.capacity = string.length + 1;
+  string.data = malloc(sizeof(char) * string.capacity);
+
+  if (!string.data) {
+    string.length = 0;
+    string.capacity = 0;
+
+    return string;
+  }
+
+  memcpy(string.data, sv.data, string.length);
+
+  string.data[string.length] = '\0';
+
+  return string;
+}
+#endif /* PSION_STRING_VIEW_H */
+
+void         Psion_StringDestroy(Psion_String *s);
+
+
+/* --- Growth --- */
+void Psion_StringReserve(Psion_String *s, size_t min_capacity);
+void Psion_StringShrinkToFit(Psion_String *s);
+
+/* --- Append --- */
+void Psion_StringAppendCStr(Psion_String *s, const char *cstr);
+void Psion_StringAppendView(Psion_String *s, Psion_StringView sv);
+void Psion_StringAppendChar(Psion_String *s, char c);
+
+/* --- Prepend --- */
+void Psion_StringPrependCStr(Psion_String *s, const char *cstr);
+void Psion_StringPrependView(Psion_String *s, Psion_StringView sv);
+void Psion_StringPrependChar(Psion_String *s, char c);
+
+/* --- Removal --- */
+void Psion_StringRemove(Psion_String *s, size_t start, size_t length);
+void Psion_StringRemoveEx(Psion_String *s, size_t start, size_t length, bool shrink);
+
+void Psion_StringTruncate(Psion_String *s, size_t new_length);
+void Psion_StringTruncateEx(Psion_String *s, size_t new_length, bool shrink);
+
+void Psion_StringClear(Psion_String *s);           // length = 0, keeps capacity
+void Psion_StringClearEx(Psion_String *s, bool shrink);
+
+/* --- Read-only access / interop --- */
+Psion_StringView Psion_StringAsView(Psion_String s);
+const char      *Psion_StringCStr(Psion_String s);
+bool             Psion_StringEquals(Psion_String a, Psion_String b);
+
 #endif /* PSION_STRING_H */
