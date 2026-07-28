@@ -15,8 +15,8 @@
  * anything.
  */ 
 typedef struct {
-  const char* data;
   size_t length;
+  const char* data;
 } Psion_StringView;
 
 /**
@@ -28,8 +28,8 @@ typedef struct {
  */
 static inline Psion_StringView Psion_StringViewFromCStr(const char* cstr) {
   return (Psion_StringView) {
-    .data = cstr,
-    .length = strlen(cstr)
+    .length = strlen(cstr),
+    .data = cstr
   };
 }
 
@@ -42,8 +42,8 @@ static inline Psion_StringView Psion_StringViewFromCStr(const char* cstr) {
  */
 static inline Psion_StringView Psion_StringViewFromParts(const char* data, size_t length) {
   Psion_StringView sv = {
-    .data = data,
-    .length = 0
+    .length = 0,
+    .data = data
   };
 
   if (data == NULL) return sv;
@@ -89,8 +89,8 @@ static inline bool Psion_StringViewEquals(Psion_StringView a, Psion_StringView b
 static inline Psion_StringView Psion_StringViewSubstring(Psion_StringView sv, size_t start, size_t length) {
   if (start >= sv.length) {
     return (Psion_StringView) {
-      .data = sv.data,
-      .length = 0
+      .length = 0,
+      .data = sv.data
     };
   }
 
@@ -98,8 +98,8 @@ static inline Psion_StringView Psion_StringViewSubstring(Psion_StringView sv, si
   size_t actual = (length < remaining) ? length : remaining;
 
   return (Psion_StringView) {
-    .data = sv.data + start,
-    .length = actual
+    .length = actual,
+    .data = sv.data + start
   };
 }
 
