@@ -74,6 +74,10 @@ static inline bool Psion_StringViewEquals(Psion_StringView a, Psion_StringView b
 /**
  * Returns a view into `sv` starting at `start` for up to `length` bytes.
  *
+ * `start` is a zero-based byte offset from the beginning of `sv`
+ * (same convention as array indexing / pointer arithmetic). To skip
+ * the first N bytes, pass `start = N`.
+ *
  * This function fails silently rather than erroring:
  *   - If `start >= sv.length`, returns an empty view (length 0).
  *   - If `start + length` would exceed `sv.length`, the result is
@@ -85,7 +89,7 @@ static inline bool Psion_StringViewEquals(Psion_StringView a, Psion_StringView b
 static inline Psion_StringView Psion_StringViewSubstring(Psion_StringView sv, size_t start, size_t length) {
   if (start >= sv.length) {
     return (Psion_StringView) {
-      .data = sv.data + sv.length,
+      .data = sv.data,
       .length = 0
     };
   }
