@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -std=c99 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror
+CFLAGS = -std=c99 -g -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -fsanitize=address,undefined
 LIB_SOURCES = $(wildcard psion_*.h)
 TEST_SOURCES = $(wildcard tests/test_*.c)
 TEST_BINARIES = $(patsubst tests/test_%.c,bin/test_%,$(TEST_SOURCES))
