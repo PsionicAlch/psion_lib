@@ -222,7 +222,36 @@ static inline bool Psion_StringPrependChar(Psion_String* s, char c) {
 }
 
 static inline bool Psion_StringRemoveEx(Psion_String* s, size_t start, size_t length, bool shrink) {
-  return true;
+  if (start >= s->length) {
+    return true;
+  }
+
+  size_t remaining = s->length - start;
+  if (length < remaining) {
+    // Remove middle.
+    size_t data_to_cpy = s->length - start - length;
+    memmove(s->data + start, s->data + start + length, data_to_cpy);
+    s->length -= length;
+  } else {
+    // Remove end.
+    s->length -= remaining;
+  }
+
+  bool shrunk = false;
+  bool shrink_ok = true;
+
+  if (shrink) {
+    shrink_ok = Psion_StringShrinkToFit(s);
+    shrunk = shrink_ok;
+  }
+  
+  if (!shrunk) {
+    memset(s->data + s->length + 1, 0, s->capacity - (s->length + 1));
+  }
+
+  s->data[s->length] = '\0';
+
+  return shrink_ok;
 }
 
 static inline bool Psion_StringRemove(Psion_String* s, size_t start, size_t length) {
@@ -230,7 +259,27 @@ static inline bool Psion_StringRemove(Psion_String* s, size_t start, size_t leng
 }
 
 static inline bool Psion_StringTruncateEx(Psion_String* s, size_t new_length, bool shrink) {
-  return true;
+  if (new_length >= s->length) {
+    return true;
+  }
+
+  s->length = new_length;
+
+  bool shrunk = false;
+  bool shrink_ok = true;
+
+  if (shrink) {
+    shrink_ok = Psion_StringShrinkToFit(s);
+    shrunk = shrink_ok;
+  }
+  
+  if (!shrunk) {
+    memset(s->data + s->length + 1, 0, s->capacity - (s->length + 1));
+  }
+
+  s->data[s->length] = '\0';
+
+  return shrink_ok;
 }
 
 static inline bool Psion_StringTruncate(Psion_String* s, size_t new_length) {
