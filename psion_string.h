@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 typedef struct {
   size_t length;
@@ -17,7 +18,7 @@ static inline Psion_String Psion_StringCreate(const char* cstr) {
     .data = NULL
   };
 
-  if (!cstr) {
+  if (!cstr || cstr[0] == '\0') {
     return string;
   }
 
@@ -39,8 +40,10 @@ static inline Psion_String Psion_StringCreate(const char* cstr) {
   return string;
 }
 
-#ifdef PSION_STRING_VIEW_H
-Psion_String Psion_StringFromView(Psion_StringView sv) {
+#ifdef PSION_USE_STRING_VIEW
+#include "psion_string_view.h"
+
+static inline Psion_String Psion_StringFromView(Psion_StringView sv) {
   Psion_String string = {
     .length = 0,
     .capacity = 0,
@@ -68,14 +71,53 @@ Psion_String Psion_StringFromView(Psion_StringView sv) {
 
   return string;
 }
-#endif /* PSION_STRING_VIEW_H */
+#endif /* PSION_USE_STRING_VIEW */
 
-void         Psion_StringDestroy(Psion_String *s);
+static inline void Psion_StringDestroy(Psion_String *s) {
+  free(s->data);
+  s->data = NULL;
+  s->length = 0;
+  s->capacity = 0;
+}
 
+static inline bool Psion_StringReserve(Psion_String *s, size_t min_capacity) {
+  if (s->capacity >= min_capacity) {
+    return true;
+  }
 
-/* --- Growth --- */
-void Psion_StringReserve(Psion_String *s, size_t min_capacity);
-void Psion_StringShrinkToFit(Psion_String *s);
+  size_t new_capacity = (s->capacity == 0) ? 1 : s->capacity;
+  while (new_capacity < min_capacity) {
+    new_capacity *= 2;
+  }
+
+  char* temp = realloc(s->data, new_capacity);
+  if (!temp) {
+    return false;
+  }
+
+  memset(temp+s->length+1, 0, new_capacity - (s->length+1));
+
+  s->capacity = new_capacity;
+  s->data = temp;
+
+  return true;
+}
+
+static inline bool Psion_StringShrinkToFit(Psion_String *s) {
+  if (!s->data || s->capacity == s->length+1) {
+    return true;
+  }
+
+  char* temp = realloc(s->data, s->length+1);
+  if (!temp) {
+    return false;
+  }
+
+  s->capacity = s->length+1;
+  s->data = temp;
+
+  return true;
+}
 
 /* --- Append --- */
 void Psion_StringAppendCStr(Psion_String *s, const char *cstr);
